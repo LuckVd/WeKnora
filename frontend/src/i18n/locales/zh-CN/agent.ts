@@ -736,10 +736,11 @@ export default {
       ocrMaxPagesDesc: '扫描件送入 VLM 做 OCR 的最大页数，越多覆盖越全但越慢、越贵。0 表示使用全局默认。',
       useGlobalDefault: '0 = 全局默认',
       storageProvider: '图片存储',
-      storageProviderDesc: '选择图片文件的存储引擎，留空则使用系统默认',
-      storageProviderPlaceholder: '选择存储引擎',
-      storageDefault: '系统默认',
-      notConfigured: '未配置',
+      storageProviderDesc: '绑定图片上传与技能产物写入的具体存储实例，留空则跟随空间默认存储',
+      storageProviderPlaceholder: '选择存储实例',
+      storageDefault: '跟随空间默认',
+      storageDefaultTag: '默认',
+      storageDisabled: '已停用',
       goStorageSettings: '去存储设置中配置'
     },
     llmCallTimeout: {

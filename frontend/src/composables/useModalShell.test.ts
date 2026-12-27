@@ -57,6 +57,7 @@ function fixture() {
     '@/api/embed': { listEmbedChannels: async () => ({ data: [] }) },
     '@/api/skill': {},
     '@/api/system': { isNamedSandboxBackend: () => true },
+    '@/api/storage-backend': { listStorageBackends: async () => ({ data: [], default_storage_backend_id: '' }) },
     '@/utils/clipboard': { copyWithToast() {} },
   }
   function evaluate(code: string) {

@@ -736,10 +736,11 @@ export default {
       ocrMaxPagesDesc: '掃描件送入 VLM 做 OCR 的最大頁數，越多覆蓋越全但越慢、越貴。0 表示使用全局預設。',
       useGlobalDefault: '0 = 全局預設',
       storageProvider: '圖片存儲',
-      storageProviderDesc: '選擇圖片檔案的存儲引擎，留空則使用系統預設',
-      storageProviderPlaceholder: '選擇存儲引擎',
-      storageDefault: '系統預設',
-      notConfigured: '未設定',
+      storageProviderDesc: '綁定圖片上傳與技能產物寫入的具體存儲實例，留空則跟隨空間預設存儲',
+      storageProviderPlaceholder: '選擇存儲實例',
+      storageDefault: '跟隨空間預設',
+      storageDefaultTag: '預設',
+      storageDisabled: '已停用',
       goStorageSettings: '去存儲設定中設定'
     },
     llmCallTimeout: {

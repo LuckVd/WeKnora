@@ -1991,10 +1991,11 @@ export default {
       ocrMaxPagesDesc: 'Max pages of a scanned document sent to the VLM for OCR. More pages means better coverage but slower and costlier parsing. 0 uses the global default.',
       useGlobalDefault: '0 = global default',
       storageProvider: 'Image Storage',
-      storageProviderDesc: 'Storage engine for uploaded images. Leave empty to use system default',
-      storageProviderPlaceholder: 'Select storage engine',
-      storageDefault: 'System Default',
-      notConfigured: 'Not Configured',
+      storageProviderDesc: 'Bind image uploads and skill artifacts to a concrete storage instance. Leave empty to follow the workspace default',
+      storageProviderPlaceholder: 'Select a storage instance',
+      storageDefault: 'Follow workspace default',
+      storageDefaultTag: 'Default',
+      storageDisabled: 'Disabled',
       goStorageSettings: 'Go to Storage Settings'
     },
     audioUpload: {

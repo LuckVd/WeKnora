@@ -261,7 +261,13 @@ type CustomAgentConfig struct {
 	ASRModelID string `yaml:"asr_model_id" json:"asr_model_id"`
 	// Storage provider for image uploads: "local", "minio", "cos", "tos", "s3", "oss", "ks3".
 	// Empty means use the global/workspace default provider.
+	// Legacy fallback only: ImageStorageBackendID, when set, wins over this.
 	ImageStorageProvider string `yaml:"image_storage_provider" json:"image_storage_provider"`
+	// ImageStorageBackendID binds image uploads and sandbox artifacts to one
+	// concrete workspace storage backend instance (storage_backends.id).
+	// Empty means follow the workspace default. Shared agents ignore the
+	// owner's selection and resolve against the caller's workspace.
+	ImageStorageBackendID string `yaml:"image_storage_backend_id" json:"image_storage_backend_id,omitempty"`
 
 	// ===== File Type Restriction Settings =====
 	// Supported file types for this agent (e.g., ["csv", "xlsx", "xls"])

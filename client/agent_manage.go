@@ -101,6 +101,7 @@ type AgentConfig struct {
 	AudioUploadEnabled          bool                      `json:"audio_upload_enabled"`
 	ASRModelID                  string                    `json:"asr_model_id"`
 	ImageStorageProvider        string                    `json:"image_storage_provider"`
+	ImageStorageBackendID       string                    `json:"image_storage_backend_id,omitempty"`
 	SupportedFileTypes          []string                  `json:"supported_file_types"`
 	DataAnalysisEnabled         bool                      `json:"data_analysis_enabled"`
 	FAQPriorityEnabled          bool                      `json:"faq_priority_enabled"`

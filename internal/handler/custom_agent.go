@@ -50,7 +50,11 @@ type CustomAgentHandler struct {
 	// asrModels validates an agent's speech-recognition selection. Optional in
 	// the same way as sandboxConfigs.
 	asrModels asrModelLookup
-	desktop   bool
+	// storageResolver validates an agent's image storage backend selection.
+	// Optional in the same way as sandboxConfigs: nil in partially-wired unit
+	// tests, where the selection is left unchecked.
+	storageResolver interfaces.StorageBackendResolver
+	desktop         bool
 }
 
 // NewCustomAgentHandler creates a new custom agent handler instance
@@ -64,6 +68,7 @@ func NewCustomAgentHandler(
 	usableSkills *service.TenantSkillService,
 	webSearchProviders interfaces.WebSearchProviderRepository,
 	models interfaces.ModelService,
+	storageResolver interfaces.StorageBackendResolver,
 ) *CustomAgentHandler {
 	return &CustomAgentHandler{
 		service:            service,
@@ -74,6 +79,7 @@ func NewCustomAgentHandler(
 		usableSkills:       usableSkills,
 		webSearchProviders: webSearchProviders,
 		asrModels:          models,
+		storageResolver:    storageResolver,
 		desktop:            host.Desktop,
 	}
 }
@@ -254,6 +260,10 @@ func (h *CustomAgentHandler) CreateAgent(c *gin.Context) {
 		return
 	}
 	if err := h.validateAgentSandboxConfig(ctx, req.Config); err != nil {
+		_ = c.Error(err)
+		return
+	}
+	if err := h.validateAgentImageStorageBackend(ctx, req.Config); err != nil {
 		_ = c.Error(err)
 		return
 	}
@@ -675,6 +685,10 @@ func (h *CustomAgentHandler) saveAgentUpdate(c *gin.Context, id string, req Upda
 		return
 	}
 	if err := h.validateAgentSandboxConfig(ctx, req.Config); err != nil {
+		_ = c.Error(err)
+		return
+	}
+	if err := h.validateAgentImageStorageBackend(ctx, req.Config); err != nil {
 		_ = c.Error(err)
 		return
 	}
@@ -1108,6 +1122,32 @@ func (h *CustomAgentHandler) validateAgentSandboxConfig(
 	}
 	if stored == nil {
 		return errors.NewBadRequestError("所选沙箱后端配置不存在，请重新选择")
+	}
+	return nil
+}
+
+// validateAgentImageStorageBackend rejects an image storage selection the
+// workspace does not have, so a stale or foreign backend id fails at save
+// time with a message the user can act on, instead of silently falling back
+// to process-wide storage on the next chat upload. Empty means follow the
+// workspace default and always passes.
+func (h *CustomAgentHandler) validateAgentImageStorageBackend(
+	ctx context.Context, cfg types.CustomAgentConfig,
+) error {
+	backendID := strings.TrimSpace(cfg.ImageStorageBackendID)
+	if backendID == "" || h.storageResolver == nil {
+		return nil
+	}
+	tenantID, ok := types.TenantIDFromContext(ctx)
+	if !ok {
+		return errors.NewUnauthorizedError("Missing workspace context")
+	}
+	backend, err := h.storageResolver.ResolveBackend(ctx, &types.Tenant{ID: tenantID}, backendID, "")
+	if err != nil {
+		return errors.NewBadRequestError("所选图片存储后端不可用，请重新选择").WithDetails(err.Error())
+	}
+	if backend == nil {
+		return errors.NewBadRequestError("所选图片存储后端不存在，请重新选择")
 	}
 	return nil
 }

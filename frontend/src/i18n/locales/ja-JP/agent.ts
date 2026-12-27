@@ -1991,10 +1991,11 @@ export default {
       ocrMaxPagesDesc: 'OCRのためVLMに送信するスキャンしたドキュメントの最大ページ数。ページ数を増やすとカバー範囲は広がりますが、解析は遅くコストも高くなります。0でグローバルのデフォルトを使用します。',
       useGlobalDefault: '0 = グローバルのデフォルト',
       storageProvider: '画像ストレージ',
-      storageProviderDesc: 'アップロードした画像のストレージエンジン。空欄の場合はシステムのデフォルトを使用します',
-      storageProviderPlaceholder: 'ストレージエンジンを選択',
-      storageDefault: 'システムデフォルト',
-      notConfigured: '未設定',
+      storageProviderDesc: '画像アップロードとスキル成果物の保存先となる具体的なストレージインスタンスを指定します。空欄の場合はワークスペースのデフォルトに従います',
+      storageProviderPlaceholder: 'ストレージインスタンスを選択',
+      storageDefault: 'ワークスペースのデフォルトに従う',
+      storageDefaultTag: 'デフォルト',
+      storageDisabled: '無効',
       goStorageSettings: 'ストレージ設定へ移動'
     },
     audioUpload: {

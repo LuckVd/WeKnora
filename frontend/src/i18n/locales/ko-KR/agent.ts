@@ -736,10 +736,11 @@ export default {
       ocrMaxPagesDesc: 'VLM OCR에 전달하는 스캔 문서의 최대 페이지 수입니다. 페이지가 많을수록 범위는 넓어지지만 느리고 비용이 큽니다. 0은 전역 기본값을 사용합니다.',
       useGlobalDefault: '0 = 전역 기본값',
       storageProvider: '이미지 저장소',
-      storageProviderDesc: '업로드 이미지의 저장 엔진을 선택합니다. 비워두면 시스템 기본값을 사용합니다',
-      storageProviderPlaceholder: '저장 엔진 선택',
-      storageDefault: '시스템 기본값',
-      notConfigured: '미설정',
+      storageProviderDesc: '이미지 업로드와 스킬 산출물이 저장될 구체적인 스토리지 인스턴스를 지정합니다. 비워두면 워크스페이스 기본값을 따릅니다',
+      storageProviderPlaceholder: '스토리지 인스턴스 선택',
+      storageDefault: '워크스페이스 기본값 따르기',
+      storageDefaultTag: '기본값',
+      storageDisabled: '비활성',
       goStorageSettings: '저장소 설정으로 이동'
     },
     llmCallTimeout: {

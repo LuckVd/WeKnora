@@ -346,8 +346,13 @@ func (h *Handler) parseQARequest(c *gin.Context, logPrefix string) (*qaRequestCo
 			return nil, nil, errors.NewBadRequestError("Image upload is not enabled for this agent")
 		}
 		tenantID := c.GetUint64(types.TenantIDContextKey.String())
-		agentStorageProvider := customAgent.Config.ImageStorageProvider
-		if err := h.saveImageAttachments(ctx, request.Images, tenantID, agentStorageProvider); err != nil {
+		imageStorage := agentImageStorageSelection(customAgent, tenantID)
+		// Record the binding for the async tail of this turn: sandbox
+		// artifacts persist after parseQARequest returns, on a context
+		// descended from reqCtx.ctx.
+		ctx = types.WithImageStorageSelection(ctx, imageStorage)
+		if err := h.saveImageAttachments(ctx, request.Images, tenantID,
+			imageStorage.BackendID, imageStorage.Provider); err != nil {
 			logger.Errorf(ctx, "[%s] Failed to save images: %v", logPrefix, err)
 			return nil, nil, errors.NewBadRequestError(fmt.Sprintf("Image save failed: %v", err))
 		}
@@ -669,6 +674,24 @@ func cloneTagScopes(scopes []types.TagScope) []types.TagScope {
 // resolveAgent resolves the custom agent by ID: the caller's own agent unless a
 // source workspace is given, otherwise (or when no own agent matches) a share.
 // Returns (nil, 0) if agentID is empty or not found.
+// agentImageStorageSelection derives the effective image storage binding for
+// a turn running in the caller's workspace. The agent's selection applies
+// only in the workspace that owns it; a shared agent resolves storage in the
+// caller's workspace (its default backend), never against the owner's config.
+func agentImageStorageSelection(customAgent *types.CustomAgent, callerTenantID uint64) types.ImageStorageSelection {
+	if customAgent == nil {
+		return types.ImageStorageSelection{}
+	}
+	if customAgent.TenantID != 0 && customAgent.TenantID != callerTenantID {
+		return types.ImageStorageSelection{}
+	}
+	return types.ImageStorageSelection{
+		BackendID:     strings.TrimSpace(customAgent.Config.ImageStorageBackendID),
+		Provider:      strings.TrimSpace(customAgent.Config.ImageStorageProvider),
+		OwnerTenantID: callerTenantID,
+	}
+}
+
 func (h *Handler) resolveAgent(
 	ctx context.Context,
 	c *gin.Context,
