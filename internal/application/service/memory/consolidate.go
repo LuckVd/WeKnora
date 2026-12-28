@@ -496,6 +496,7 @@ func (s *Service) callConsolidationModel(
 		{Role: "user", Content: b.String()},
 	}, &chat.ChatOptions{
 		Temperature:         0,
+		TemperatureSet:      true,
 		MaxCompletionTokens: 600,
 		Thinking:            &thinking,
 		Format:              consolidationSchema,

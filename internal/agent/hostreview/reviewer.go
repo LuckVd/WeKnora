@@ -104,6 +104,7 @@ func (r *Reviewer) review(ctx context.Context, turn Turn, req sandbox.CommandApp
 		{Role: "user", Content: prompt},
 	}, &chat.ChatOptions{
 		Temperature:         0,
+		TemperatureSet:      true,
 		MaxCompletionTokens: 4096,
 		// Off, not low: a graded level still turns thinking on, and a small
 		// completion budget is then spent before the JSON answer is written.

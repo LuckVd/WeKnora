@@ -70,3 +70,39 @@ func TestKnowledgeQASendsConfiguredSamplingOptions(t *testing.T) {
 	require.Equal(t, 0.2, model.opts.FrequencyPenalty)
 	require.Equal(t, 42, model.opts.Seed)
 }
+
+// An explicit temperature of 0 in the agent/summary config must reach the
+// provider instead of being treated as an unset zero value.
+func TestKnowledgeQASendsExplicitZeroTemperature(t *testing.T) {
+	ctx, svc, models := sharedChatFixture()
+	model := &optionsCaptureChatModel{}
+	models.chatModel = model
+	svc.cfg = &config.Config{Conversation: &config.ConversationConfig{Summary: &config.SummaryConfig{
+		Temperature: 0,
+	}}}
+	svc.eventManager = chatpipeline.NewEventManager()
+	chatpipeline.NewPluginChatCompletionStream(svc.eventManager, models)
+
+	bus := event.NewEventBus()
+	done := make(chan struct{}, 1)
+	bus.On(event.EventAgentFinalAnswer, func(_ context.Context, evt event.Event) error {
+		if evt.Data.(event.AgentFinalAnswerData).Done {
+			done <- struct{}{}
+		}
+		return nil
+	})
+	err := svc.KnowledgeQA(ctx, &types.QARequest{
+		Session: &types.Session{ID: "session-zero-temp", TenantID: 2}, TurnLeaseHeld: true,
+		KnowledgeBaseIDs: []string{"shared"}, Query: "question",
+	}, bus)
+	require.NoError(t, err)
+	select {
+	case <-done:
+	case <-time.After(3 * time.Second):
+		t.Fatal("answer stream did not finish")
+	}
+
+	require.NotNil(t, model.opts)
+	require.Equal(t, 0.0, model.opts.Temperature)
+	require.True(t, model.opts.TemperatureSet)
+}

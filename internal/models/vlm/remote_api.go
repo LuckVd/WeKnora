@@ -135,7 +135,7 @@ func OutputLimit(v VLM, opts *PredictOptions) int {
 }
 
 func (v *RemoteAPIVLM) options(opts *PredictOptions) *chat.ChatOptions {
-	o := &chat.ChatOptions{Temperature: v.temperature, MaxTokens: MaxTokens()}
+	o := &chat.ChatOptions{Temperature: v.temperature, TemperatureSet: true, MaxTokens: MaxTokens()}
 	if opts != nil {
 		o.Thinking = opts.Thinking
 	}

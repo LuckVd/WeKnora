@@ -17,6 +17,7 @@ import (
 
 type captureChatModel struct {
 	lastMessages []chat.Message
+	lastOptions  *chat.ChatOptions
 }
 
 func (m *captureChatModel) Chat(
@@ -30,9 +31,10 @@ func (m *captureChatModel) Chat(
 func (m *captureChatModel) ChatStream(
 	_ context.Context,
 	messages []chat.Message,
-	_ *chat.ChatOptions,
+	opts *chat.ChatOptions,
 ) (<-chan types.StreamResponse, error) {
 	m.lastMessages = append([]chat.Message(nil), messages...)
+	m.lastOptions = opts
 
 	ch := make(chan types.StreamResponse, 1)
 	ch <- types.StreamResponse{
@@ -184,4 +186,31 @@ func TestHandleModelFallback_IncludesHistoryMessages(t *testing.T) {
 	assert.Equal(t, "WeKnora 是一个知识库问答系统。", chatModel.lastMessages[2].Content)
 	assert.Equal(t, "user", chatModel.lastMessages[3].Role)
 	assert.Contains(t, chatModel.lastMessages[3].Content, "现在还能继续讲吗？")
+}
+
+func TestHandleModelFallbackMarksExplicitZeroTemperature(t *testing.T) {
+	chatModel := &captureChatModel{}
+	svc := &sessionService{
+		modelService: &stubModelService{chatModel: chatModel},
+	}
+
+	bus := event.NewEventBus()
+	cm := &types.ChatManage{
+		PipelineRequest: types.PipelineRequest{
+			SessionID:      "session-zero",
+			Query:          "hello",
+			ChatModelID:    "chat-model",
+			FallbackPrompt: "Answer the latest user question: {{query}}",
+			SummaryConfig:  types.SummaryConfig{Temperature: 0},
+		},
+		PipelineContext: types.PipelineContext{
+			EventBus: bus.AsEventBusInterface(),
+		},
+	}
+
+	svc.handleModelFallback(context.Background(), cm)
+
+	require.NotNil(t, chatModel.lastOptions)
+	assert.Equal(t, 0.0, chatModel.lastOptions.Temperature)
+	assert.True(t, chatModel.lastOptions.TemperatureSet)
 }

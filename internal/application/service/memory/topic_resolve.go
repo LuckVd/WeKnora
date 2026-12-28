@@ -255,6 +255,7 @@ func (s *Service) adjudicateTopics(
 		{Role: "user", Content: b.String()},
 	}, &chat.ChatOptions{
 		Temperature:         0,
+		TemperatureSet:      true,
 		MaxCompletionTokens: 800,
 		Thinking:            &thinking,
 		Format:              topicAdjudicationSchema,

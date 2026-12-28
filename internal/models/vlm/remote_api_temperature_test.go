@@ -34,3 +34,34 @@ func TestRemoteAPIVLMDefaultTemperatureIsExactLiteral(t *testing.T) {
 		t.Errorf("temperature = %v, want exactly 0.1", got)
 	}
 }
+
+// An explicit temperature override of 0 in extra_config must be sent instead
+// of being dropped as an unset zero value.
+func TestRemoteAPIVLMExplicitZeroTemperatureIsSent(t *testing.T) {
+	withVLMSSRFWhitelist(t, "127.0.0.1")
+
+	var lastRequest map[string]interface{}
+	server := newVLMChatTestServer(t, &lastRequest)
+	defer server.Close()
+
+	v, err := NewRemoteAPIVLM(&Config{
+		BaseURL:   server.URL,
+		ModelName: "glm-4.6v-flash",
+		APIKey:    "sk-test",
+		Extra:     map[string]any{"temperature": "0"},
+	})
+	if err != nil {
+		t.Fatalf("NewRemoteAPIVLM: %v", err)
+	}
+	if _, err := v.Predict(t.Context(), [][]byte{testPNG}, "extract the text"); err != nil {
+		t.Fatalf("Predict: %v", err)
+	}
+
+	got, ok := lastRequest["temperature"]
+	if !ok {
+		t.Fatal("request is missing temperature=0")
+	}
+	if got != float64(0) {
+		t.Errorf("temperature = %v, want 0", got)
+	}
+}

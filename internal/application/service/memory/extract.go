@@ -992,6 +992,7 @@ func (s *Service) completeExtraction(
 		{Role: "user", Content: userPrompt},
 	}, &chat.ChatOptions{
 		Temperature:         0,
+		TemperatureSet:      true,
 		MaxCompletionTokens: budget,
 		Thinking:            &thinking,
 		Format:              extractionSchema,
